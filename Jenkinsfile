@@ -2,23 +2,39 @@ pipeline {
     agent any
 
     stages {
-        stage('Build') {
+
+        stage('Build Java') {
             steps {
                 bat 'if not exist build mkdir build'
                 bat 'javac -d build src\\Main.java'
             }
         }
 
-        stage('Run') {
+        stage('Test Java') {
             steps {
                 bat 'java -cp build Main'
+            }
+        }
+
+        stage('Prepare Website') {
+            steps {
+                bat 'if exist website rmdir /s /q website'
+                bat 'mkdir website'
+                bat 'xcopy frontend website /E /I /Y'
+            }
+        }
+
+        stage('Archive Website') {
+            steps {
+                archiveArtifacts artifacts: 'website\\**',
+                                 fingerprint: true
             }
         }
     }
 
     post {
         success {
-            echo 'Java project built successfully!'
+            echo 'Java build and frontend preparation completed!'
         }
 
         failure {
